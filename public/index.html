@@ -3,511 +3,95 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Local Inventory Management System — DBMS Phase 1</title>
+  <title>Local Inventory Management System</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
-  <div class="page-shell">
-    <header class="site-header">
-      <div class="header-brand">
-        <p class="eyebrow">DBMS Project · Phase 1 Prototype</p>
-        <h1>Local Inventory Management</h1>
+  <header class="site-header">
+    <div class="container">
+      <p class="subtitle">DBMS Project · Phase 1 Template</p>
+      <h1>Local Inventory Management System</h1>
+      <nav aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#products">Products</a></li>
+          <li><a href="#suppliers">Suppliers</a></li>
+          <li><a href="#team">Team</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="overview" class="card">
+      <h2>Project Overview</h2>
+      <p>
+        A database-driven inventory system designed to organize product details,
+        supplier records, and stock tracking.
+      </p>
+      <p class="status-note">Status: Static template (database not connected yet).</p>
+    </section>
+
+    <section id="products" class="card">
+      <h2>Products</h2>
+      <p class="section-desc">Table schema: <code>product(product_id, name, unit_price, stock_qty, supplier_id)</code></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Unit Price</th>
+              <th>Stock Qty</th>
+              <th>Supplier ID</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="5" class="placeholder-cell">No records yet — connect database to load products.</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div class="header-actions">
-        <button type="button" id="reset-data-btn" class="btn btn-ghost">Reset Sample Data</button>
+    </section>
+
+    <section id="suppliers" class="card">
+      <h2>Suppliers</h2>
+      <p class="section-desc">Table schema: <code>supplier(supplier_id, name, phone, address)</code></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Address</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="4" class="placeholder-cell">No records yet — connect database to load suppliers.</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </header>
+    </section>
 
-    <main id="main-content">
-      <!-- Summary KPIs -->
-      <section class="stats-grid" aria-label="Inventory summary">
-        <article class="stat-card">
-          <span class="stat-label">Total Products</span>
-          <strong class="stat-value" id="stat-products">0</strong>
-        </article>
-        <article class="stat-card">
-          <span class="stat-label">Total Stock Units</span>
-          <strong class="stat-value" id="stat-units">0</strong>
-        </article>
-        <article class="stat-card">
-          <span class="stat-label">Inventory Value</span>
-          <strong class="stat-value" id="stat-value">$0.00</strong>
-        </article>
-        <article class="stat-card">
-          <span class="stat-label">Active Suppliers</span>
-          <strong class="stat-value" id="stat-suppliers">0</strong>
-        </article>
-      </section>
+    <section id="team" class="card">
+      <h2>Team Members</h2>
+      <ul class="team-list">
+        <li>Suprim Poudel</li>
+        <li>Sweekar Jung Thapa</li>
+        <li>Prawal GC</li>
+      </ul>
+    </section>
+  </main>
 
-      <!-- Workspace Tabs -->
-      <section class="workspace" aria-label="Database tables and schema">
-        <div class="tablist" role="tablist" aria-label="Workspace sections">
-          <button type="button" role="tab" id="tab-products" aria-selected="true" tabindex="0" data-panel="panel-products">
-            Products <span class="tab-count" id="count-products">0</span>
-          </button>
-          <button type="button" role="tab" id="tab-suppliers" aria-selected="false" tabindex="-1" data-panel="panel-suppliers">
-            Suppliers <span class="tab-count" id="count-suppliers">0</span>
-          </button>
-          <button type="button" role="tab" id="tab-schema" aria-selected="false" tabindex="-1" data-panel="panel-schema">
-            Schema Overview
-          </button>
-        </div>
-
-        <!-- Products Panel -->
-        <div role="tabpanel" id="panel-products" aria-labelledby="tab-products" class="tab-panel">
-          <div class="panel-inner">
-            <div class="toolbar">
-              <search class="filter-bar">
-                <form id="product-filter-form" class="filter-form">
-                  <div class="filter-field">
-                    <label for="product-search" class="visually-hidden">Search products</label>
-                    <input
-                      type="search"
-                      id="product-search"
-                      name="q"
-                      placeholder="Search by ID or product name…"
-                      autocorrect="off"
-                      autocapitalize="none"
-                      spellcheck="false"
-                    >
-                  </div>
-                  <div class="filter-field">
-                    <label for="product-supplier-filter" class="visually-hidden">Filter by supplier</label>
-                    <select id="product-supplier-filter" name="supplier_id">
-                      <option value="">All suppliers</option>
-                    </select>
-                  </div>
-                </form>
-              </search>
-              <button type="button" id="add-product-btn" class="btn btn-primary" command="show-modal" commandfor="product-dialog">
-                + Add Product
-              </button>
-            </div>
-
-            <div tabindex="0" role="region" aria-labelledby="products-caption" class="table-wrapper">
-              <table id="products-table" class="data-table">
-                <caption id="products-caption" class="table-caption">
-                  <code>product</code> table records linked to <code>supplier</code>
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col" data-type="number" aria-sort="ascending">
-                      <button type="button" commandfor="products-table" command="--sort" aria-description="Sortable">
-                        <span>ID</span>
-                        <svg class="sort-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                          <path class="arrow-up" d="M8 3l4 4H4z"/>
-                          <path class="arrow-down" d="M8 13l4-4H4z"/>
-                        </svg>
-                      </button>
-                    </th>
-                    <th scope="col" data-type="text">
-                      <button type="button" commandfor="products-table" command="--sort" aria-description="Sortable">
-                        <span>Product Name</span>
-                        <svg class="sort-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                          <path class="arrow-up" d="M8 3l4 4H4z"/>
-                          <path class="arrow-down" d="M8 13l4-4H4z"/>
-                        </svg>
-                      </button>
-                    </th>
-                    <th scope="col" data-type="number" class="num-col">
-                      <button type="button" commandfor="products-table" command="--sort" aria-description="Sortable">
-                        <span>Unit Price</span>
-                        <svg class="sort-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                          <path class="arrow-up" d="M8 3l4 4H4z"/>
-                          <path class="arrow-down" d="M8 13l4-4H4z"/>
-                        </svg>
-                      </button>
-                    </th>
-                    <th scope="col" data-type="number" class="num-col">
-                      <button type="button" commandfor="products-table" command="--sort" aria-description="Sortable">
-                        <span>Stock Qty</span>
-                        <svg class="sort-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                          <path class="arrow-up" d="M8 3l4 4H4z"/>
-                          <path class="arrow-down" d="M8 13l4-4H4z"/>
-                        </svg>
-                      </button>
-                    </th>
-                    <th scope="col" data-type="text">
-                      <button type="button" commandfor="products-table" command="--sort" aria-description="Sortable">
-                        <span>Supplier (FK)</span>
-                        <svg class="sort-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                          <path class="arrow-up" d="M8 3l4 4H4z"/>
-                          <path class="arrow-down" d="M8 13l4-4H4z"/>
-                        </svg>
-                      </button>
-                    </th>
-                    <th scope="col" class="actions-col">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="products-tbody"></tbody>
-              </table>
-            </div>
-            <p id="products-empty" class="empty-state" hidden>No matching product records found.</p>
-          </div>
-        </div>
-
-        <!-- Suppliers Panel -->
-        <div role="tabpanel" id="panel-suppliers" aria-labelledby="tab-suppliers" class="tab-panel" hidden>
-          <div class="panel-inner">
-            <div class="toolbar">
-              <search class="filter-bar">
-                <form id="supplier-filter-form" class="filter-form">
-                  <div class="filter-field">
-                    <label for="supplier-search" class="visually-hidden">Search suppliers</label>
-                    <input
-                      type="search"
-                      id="supplier-search"
-                      name="q"
-                      placeholder="Search by ID, name, phone, or address…"
-                      autocorrect="off"
-                      autocapitalize="none"
-                      spellcheck="false"
-                    >
-                  </div>
-                </form>
-              </search>
-              <button type="button" id="add-supplier-btn" class="btn btn-primary" command="show-modal" commandfor="supplier-dialog">
-                + Add Supplier
-              </button>
-            </div>
-
-            <div tabindex="0" role="region" aria-labelledby="suppliers-caption" class="table-wrapper">
-              <table id="suppliers-table" class="data-table">
-                <caption id="suppliers-caption" class="table-caption">
-                  <code>supplier</code> table records
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col" data-type="number" aria-sort="ascending">
-                      <button type="button" commandfor="suppliers-table" command="--sort" aria-description="Sortable">
-                        <span>ID</span>
-                        <svg class="sort-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                          <path class="arrow-up" d="M8 3l4 4H4z"/>
-                          <path class="arrow-down" d="M8 13l4-4H4z"/>
-                        </svg>
-                      </button>
-                    </th>
-                    <th scope="col" data-type="text">
-                      <button type="button" commandfor="suppliers-table" command="--sort" aria-description="Sortable">
-                        <span>Supplier Name</span>
-                        <svg class="sort-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                          <path class="arrow-up" d="M8 3l4 4H4z"/>
-                          <path class="arrow-down" d="M8 13l4-4H4z"/>
-                        </svg>
-                      </button>
-                    </th>
-                    <th scope="col" data-type="text">
-                      <button type="button" commandfor="suppliers-table" command="--sort" aria-description="Sortable">
-                        <span>Phone</span>
-                        <svg class="sort-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                          <path class="arrow-up" d="M8 3l4 4H4z"/>
-                          <path class="arrow-down" d="M8 13l4-4H4z"/>
-                        </svg>
-                      </button>
-                    </th>
-                    <th scope="col" data-type="text">
-                      <button type="button" commandfor="suppliers-table" command="--sort" aria-description="Sortable">
-                        <span>Address</span>
-                        <svg class="sort-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                          <path class="arrow-up" d="M8 3l4 4H4z"/>
-                          <path class="arrow-down" d="M8 13l4-4H4z"/>
-                        </svg>
-                      </button>
-                    </th>
-                    <th scope="col" data-type="number" class="num-col">
-                      <button type="button" commandfor="suppliers-table" command="--sort" aria-description="Sortable">
-                        <span>Products</span>
-                        <svg class="sort-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                          <path class="arrow-up" d="M8 3l4 4H4z"/>
-                          <path class="arrow-down" d="M8 13l4-4H4z"/>
-                        </svg>
-                      </button>
-                    </th>
-                    <th scope="col" class="actions-col">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="suppliers-tbody"></tbody>
-              </table>
-            </div>
-            <p id="suppliers-empty" class="empty-state" hidden>No matching supplier records found.</p>
-          </div>
-        </div>
-
-        <!-- Schema Overview Panel -->
-        <div role="tabpanel" id="panel-schema" aria-labelledby="tab-schema" class="tab-panel" hidden>
-          <div class="panel-inner schema-layout">
-            <div class="schema-intro">
-              <h2>Current Relational Schema (<code>sql/01_schema.sql</code>)</h2>
-              <p>
-                This Phase 1 UI mirrors the two core tables currently defined in the project. Records are stored locally in your browser via <code>localStorage</code> until the database API is connected.
-              </p>
-            </div>
-
-            <div class="schema-cards">
-              <article class="schema-card">
-                <header class="schema-card-header">
-                  <h3><code>supplier</code></h3>
-                  <span class="badge">Parent Table</span>
-                </header>
-                <dl class="schema-columns">
-                  <div class="schema-row">
-                    <dt><code>supplier_id</code></dt>
-                    <dd>INT · PRIMARY KEY</dd>
-                  </div>
-                  <div class="schema-row">
-                    <dt><code>name</code></dt>
-                    <dd>VARCHAR(100) · NOT NULL</dd>
-                  </div>
-                  <div class="schema-row">
-                    <dt><code>phone</code></dt>
-                    <dd>VARCHAR(15) · NOT NULL · UNIQUE</dd>
-                  </div>
-                  <div class="schema-row">
-                    <dt><code>address</code></dt>
-                    <dd>VARCHAR(255) · NULLABLE</dd>
-                  </div>
-                </dl>
-              </article>
-
-              <article class="schema-card">
-                <header class="schema-card-header">
-                  <h3><code>product</code></h3>
-                  <span class="badge">Child Table (1:N)</span>
-                </header>
-                <dl class="schema-columns">
-                  <div class="schema-row">
-                    <dt><code>product_id</code></dt>
-                    <dd>INT · PRIMARY KEY</dd>
-                  </div>
-                  <div class="schema-row">
-                    <dt><code>name</code></dt>
-                    <dd>VARCHAR(100) · NOT NULL</dd>
-                  </div>
-                  <div class="schema-row">
-                    <dt><code>unit_price</code></dt>
-                    <dd>DECIMAL(10, 2) · NOT NULL · CHECK (&gt; 0)</dd>
-                  </div>
-                  <div class="schema-row">
-                    <dt><code>stock_qty</code></dt>
-                    <dd>INT · NOT NULL · DEFAULT 0 · CHECK (&gt;= 0)</dd>
-                  </div>
-                  <div class="schema-row">
-                    <dt><code>supplier_id</code></dt>
-                    <dd>INT · NOT NULL · FK &rarr; <code>supplier(supplier_id)</code></dd>
-                  </div>
-                </dl>
-              </article>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <p>Local Inventory Management System · DBMS Project by Suprim Poudel, Sweekar Jung Thapa &amp; Prawal GC</p>
-      <p class="footer-note">Static Phase 1 UI (HTML/CSS/JS) · Sample data stored in browser</p>
-    </footer>
-  </div>
-
-  <!-- Live status region for table sorting & CRUD feedback -->
-  <div id="live-status" role="status" class="visually-hidden"></div>
-
-  <!-- Product Modal Dialog -->
-  <dialog id="product-dialog" closedby="closerequest" aria-labelledby="product-dialog-title">
-    <div class="dialog-surface">
-      <header class="dialog-header">
-        <h1 id="product-dialog-title">Add Product</h1>
-        <button type="button" class="icon-close" command="close" commandfor="product-dialog" aria-label="Close dialog">&times;</button>
-      </header>
-      <form id="product-form" novalidate>
-        <input type="hidden" id="product-mode" name="mode" value="create">
-        <div class="field">
-          <label for="prod-id">Product ID <span aria-hidden="true">*</span></label>
-          <span id="prod-id-hint" class="hint">Positive integer primary key (e.g., 101).</span>
-          <input
-            type="text"
-            inputmode="numeric"
-            id="prod-id"
-            name="product_id"
-            pattern="[1-9][0-9]*"
-            required
-            autofocus
-            aria-describedby="prod-id-hint"
-            data-error="prod-id-error"
-          >
-          <div id="prod-id-error" class="error-msg">Error: Enter a unique positive integer ID.</div>
-        </div>
-
-        <div class="field">
-          <label for="prod-name">Product Name <span aria-hidden="true">*</span></label>
-          <span id="prod-name-hint" class="hint">Up to 100 characters.</span>
-          <input
-            type="text"
-            id="prod-name"
-            name="name"
-            maxlength="100"
-            required
-            aria-describedby="prod-name-hint"
-            data-error="prod-name-error"
-          >
-          <div id="prod-name-error" class="error-msg">Error: Product name is required (max 100 characters).</div>
-        </div>
-
-        <div class="field-row">
-          <div class="field">
-            <label for="prod-price">Unit Price <span aria-hidden="true">*</span></label>
-            <span id="prod-price-hint" class="hint">Must be greater than 0.</span>
-            <input
-              type="number"
-              id="prod-price"
-              name="unit_price"
-              step="0.01"
-              min="0.01"
-              required
-              aria-describedby="prod-price-hint"
-              data-error="prod-price-error"
-            >
-            <div id="prod-price-error" class="error-msg">Error: Enter a unit price greater than 0.</div>
-          </div>
-
-          <div class="field">
-            <label for="prod-stock">Stock Quantity <span aria-hidden="true">*</span></label>
-            <span id="prod-stock-hint" class="hint">Integer &ge; 0 (default 0).</span>
-            <input
-              type="number"
-              id="prod-stock"
-              name="stock_qty"
-              step="1"
-              min="0"
-              value="0"
-              required
-              aria-describedby="prod-stock-hint"
-              data-error="prod-stock-error"
-            >
-            <div id="prod-stock-error" class="error-msg">Error: Enter a whole number 0 or greater.</div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="prod-supplier">Supplier (Foreign Key) <span aria-hidden="true">*</span></label>
-          <span id="prod-supplier-hint" class="hint">References <code>supplier(supplier_id)</code>.</span>
-          <select
-            id="prod-supplier"
-            name="supplier_id"
-            required
-            aria-describedby="prod-supplier-hint"
-            data-error="prod-supplier-error"
-          >
-            <option value="">Select a supplier…</option>
-          </select>
-          <div id="prod-supplier-error" class="error-msg">Error: Select an existing supplier.</div>
-        </div>
-
-        <p id="product-form-error" class="form-banner-error" hidden></p>
-
-        <footer class="dialog-actions">
-          <button type="button" class="btn btn-ghost" command="close" commandfor="product-dialog">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="product-submit-btn">Save Product</button>
-        </footer>
-      </form>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Local Inventory Management System · DBMS Project</p>
     </div>
-  </dialog>
-
-  <!-- Supplier Modal Dialog -->
-  <dialog id="supplier-dialog" closedby="closerequest" aria-labelledby="supplier-dialog-title">
-    <div class="dialog-surface">
-      <header class="dialog-header">
-        <h1 id="supplier-dialog-title">Add Supplier</h1>
-        <button type="button" class="icon-close" command="close" commandfor="supplier-dialog" aria-label="Close dialog">&times;</button>
-      </header>
-      <form id="supplier-form" novalidate>
-        <input type="hidden" id="supplier-mode" name="mode" value="create">
-        <div class="field">
-          <label for="supp-id">Supplier ID <span aria-hidden="true">*</span></label>
-          <span id="supp-id-hint" class="hint">Positive integer primary key (e.g., 1).</span>
-          <input
-            type="text"
-            inputmode="numeric"
-            id="supp-id"
-            name="supplier_id"
-            pattern="[1-9][0-9]*"
-            required
-            autofocus
-            aria-describedby="supp-id-hint"
-            data-error="supp-id-error"
-          >
-          <div id="supp-id-error" class="error-msg">Error: Enter a unique positive integer ID.</div>
-        </div>
-
-        <div class="field">
-          <label for="supp-name">Supplier Name <span aria-hidden="true">*</span></label>
-          <span id="supp-name-hint" class="hint">Up to 100 characters.</span>
-          <input
-            type="text"
-            id="supp-name"
-            name="name"
-            maxlength="100"
-            required
-            aria-describedby="supp-name-hint"
-            data-error="supp-name-error"
-          >
-          <div id="supp-name-error" class="error-msg">Error: Supplier name is required (max 100 characters).</div>
-        </div>
-
-        <div class="field">
-          <label for="supp-phone">Phone (Unique) <span aria-hidden="true">*</span></label>
-          <span id="supp-phone-hint" class="hint">Unique contact number, up to 15 characters.</span>
-          <input
-            type="tel"
-            id="supp-phone"
-            name="phone"
-            maxlength="15"
-            autocomplete="tel"
-            required
-            aria-describedby="supp-phone-hint"
-            data-error="supp-phone-error"
-          >
-          <div id="supp-phone-error" class="error-msg">Error: Unique phone number is required (max 15 characters).</div>
-        </div>
-
-        <div class="field">
-          <label for="supp-address">Address</label>
-          <span id="supp-address-hint" class="hint">Optional, up to 255 characters.</span>
-          <textarea
-            id="supp-address"
-            name="address"
-            rows="2"
-            maxlength="255"
-            autocomplete="street-address"
-            aria-describedby="supp-address-hint"
-            data-error="supp-address-error"
-          ></textarea>
-          <div id="supp-address-error" class="error-msg">Error: Address must be 255 characters or fewer.</div>
-        </div>
-
-        <p id="supplier-form-error" class="form-banner-error" hidden></p>
-
-        <footer class="dialog-actions">
-          <button type="button" class="btn btn-ghost" command="close" commandfor="supplier-dialog">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="supplier-submit-btn">Save Supplier</button>
-        </footer>
-      </form>
-    </div>
-  </dialog>
-
-  <!-- Confirmation / Constraint Notice Dialog -->
-  <dialog id="confirm-dialog" closedby="any" aria-labelledby="confirm-dialog-title">
-    <div class="dialog-surface dialog-surface--compact">
-      <header class="dialog-header">
-        <h1 id="confirm-dialog-title">Confirm Action</h1>
-      </header>
-      <p id="confirm-dialog-message" class="confirm-message"></p>
-      <form method="dialog" class="dialog-actions">
-        <button value="cancel" class="btn btn-ghost" id="confirm-cancel-btn" autofocus>Cancel</button>
-        <button value="confirm" class="btn btn-danger" id="confirm-ok-btn">Delete</button>
-      </form>
-    </div>
-  </dialog>
+  </footer>
 </body>
 </html>
