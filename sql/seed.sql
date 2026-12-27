@@ -1,0 +1,1 @@
+INSERT INTO products (name,price,stock_qty,supplier_id) VALUES( 'suprim poudel',2000.00,5,1), ('jonathan poter',1500.00,10,2);
